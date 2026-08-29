@@ -19,17 +19,17 @@ try:
 except ImportError:
     from components.header import render_soc_header, load_custom_css
 
-st.set_page_config(page_title="Live Traffic Monitor | ANSA", page_icon="⚡", layout="wide")
+st.set_page_config(page_title="Live Traffic Monitor | ANSA", layout="wide")
 load_custom_css()
 
 render_soc_header(
-    page_title="⚡ Live NetFlow Security Monitor",
+    page_title="Live NetFlow Security Monitor",
     page_description="Real-Time Network Stream Ingestion, Threat Triage & Dynamic Severity Scoring"
 )
 
 # Load engine & preprocessor
 if not (MODELS_DIR / "preprocessor.joblib").exists():
-    st.error("⚠️ Models are not initialized yet. Please visit the Home overview page or run `python train_all.py`.")
+    st.error("Models are not initialized yet. Please visit the Home overview page or run python train_all.py.")
     st.stop()
 
 preprocessor = NetworkDataPreprocessor.load()
@@ -63,22 +63,22 @@ for i, r in enumerate(results):
         filtered_data.append({
             "Packet ID": f"PKT-{1000+i}",
             "Dest Port": int(df_batch.iloc[i].get("Destination Port", 80)),
-            "Flow Duration (μs)": f"{df_batch.iloc[i].get('Flow Duration', 0):,.0f}",
+            "Flow Duration (us)": f"{df_batch.iloc[i].get('Flow Duration', 0):,.0f}",
             "Fwd Packets": int(df_batch.iloc[i].get("Total Fwd Packets", 1)),
             "Flow Bytes/s": f"{df_batch.iloc[i].get('Flow Bytes/s', 0):,.1f}",
             "Classification": r["final_label"],
             "Risk Score": r["risk_score"],
             "Severity": r["severity"],
-            "Zero-Day Alert": "🚨 YES" if r["is_zero_day"] else "NO",
+            "Zero-Day Alert": "YES" if r["is_zero_day"] else "NO",
             "Confidence": f"{r['confidence']*100:.1f}%",
             "_index": i
         })
 
 df_filtered = pd.DataFrame(filtered_data)
 
-st.markdown(f"### 📋 Active Flow Stream Table ({len(df_filtered)} Flows Captured)")
+st.markdown(f"### Active Flow Stream Table ({len(df_filtered)} Flows Captured)")
 if not df_filtered.empty:
-    st.dataframe(df_filtered.drop(columns=["_index"]), use_container_width=True)
+    st.dataframe(df_filtered.drop(columns=["_index"]), width="stretch")
 else:
     st.info("No packets match the active severity filter.")
 
@@ -86,7 +86,7 @@ else:
 if not df_filtered.empty:
     c1, c2 = st.columns([3, 2])
     with c1:
-        st.markdown("### 📈 Risk Score by Port / Destination")
+        st.markdown("### Risk Score by Port / Destination")
         fig_risk = px.scatter(
             df_filtered,
             x="Dest Port",
@@ -114,10 +114,10 @@ if not df_filtered.empty:
             yaxis=dict(gridcolor="#374151"),
             height=320
         )
-        st.plotly_chart(fig_risk, use_container_width=True)
+        st.plotly_chart(fig_risk, width="stretch")
 
     with c2:
-        st.markdown("### 🔬 Deep Packet Inspector")
+        st.markdown("### Deep Packet Inspector")
         selected_pkt_id = st.selectbox("Select Packet to Inspect", df_filtered["Packet ID"].tolist())
         selected_row = df_filtered[df_filtered["Packet ID"] == selected_pkt_id].iloc[0]
         orig_idx = int(selected_row["_index"])
@@ -133,5 +133,5 @@ if not df_filtered.empty:
         </div>
         """, unsafe_allow_html=True)
 
-if st.button("🔄 Stream Next Packet Batch", use_container_width=True):
+if st.button("Stream Next Packet Batch", width="stretch"):
     st.rerun()

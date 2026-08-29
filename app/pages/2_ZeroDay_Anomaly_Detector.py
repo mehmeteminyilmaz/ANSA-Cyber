@@ -22,17 +22,17 @@ except ImportError:
     from components.header import render_soc_header, load_custom_css
     from components.charts import plot_reconstruction_error_distribution
 
-st.set_page_config(page_title="Zero-Day Anomaly Detector | ANSA", page_icon="🧬", layout="wide")
+st.set_page_config(page_title="Zero-Day Anomaly Detector | ANSA", layout="wide")
 load_custom_css()
 
 render_soc_header(
-    page_title="🧬 Zero-Day Anomaly Detection Engine",
+    page_title="Zero-Day Anomaly Detection Engine",
     page_description="Unsupervised Deep Autoencoder Reconstruction Loss & Dynamic Threshold Calibration"
 )
 
 has_ae = (MODELS_DIR / "autoencoder.pt").exists() or (MODELS_DIR / "autoencoder.joblib").exists()
 if not has_ae:
-    st.error("⚠️ Autoencoder model not found. Please train models first via `python train_all.py`.")
+    st.error("Autoencoder model not found. Please train models first via python train_all.py.")
     st.stop()
 
 preprocessor = NetworkDataPreprocessor.load()
@@ -60,7 +60,7 @@ col_ctrl1, col_ctrl2, col_ctrl3 = st.columns([2, 2, 2])
 with col_ctrl1:
     default_thresh = float(autoencoder.threshold)
     custom_threshold = st.slider(
-        "Autoencoder Anomaly Threshold (τ)",
+        "Autoencoder Anomaly Threshold (tau)",
         min_value=float(np.min(recon_errors)),
         max_value=float(np.percentile(recon_errors, 99.5)),
         value=default_thresh,
@@ -77,15 +77,15 @@ with col_ctrl3:
 st.markdown("<br>", unsafe_allow_html=True)
 
 # 1. Histogram Distribution
-st.markdown("### 📊 Reconstruction Error (MSE) Separation")
+st.markdown("### Reconstruction Error (MSE) Separation")
 fig_hist = plot_reconstruction_error_distribution(benign_errors, anomaly_errors, custom_threshold)
-st.plotly_chart(fig_hist, use_container_width=True)
+st.plotly_chart(fig_hist, width="stretch")
 
 # 2. Latent Bottleneck Projection & Sample Inspector
 c1, c2 = st.columns([3, 2])
 
 with c1:
-    st.markdown("### 🌐 Latent Space Embedding (Autoencoder Bottleneck)")
+    st.markdown("### Latent Space Embedding (Autoencoder Bottleneck)")
     # Extract latent representations
     sample_sub = min(600, len(X_scaled))
     X_sub = X_scaled[:sample_sub]
@@ -104,7 +104,7 @@ with c1:
         "Latent Dimension 2": latent_2d[:, 1],
         "Traffic Class": y_sub,
         "Recon Error": np.round(err_sub, 4),
-        "Is Zero-Day Candidate": ["🚨 Anomaly" if e > custom_threshold else "Normal" for e in err_sub]
+        "Is Zero-Day Candidate": ["Anomaly" if e > custom_threshold else "Normal" for e in err_sub]
     })
     
     fig_latent = px.scatter(
@@ -133,10 +133,10 @@ with c1:
         yaxis=dict(gridcolor="#374151"),
         height=400
     )
-    st.plotly_chart(fig_latent, use_container_width=True)
+    st.plotly_chart(fig_latent, width="stretch")
 
 with c2:
-    st.markdown("### 💡 Why Autoencoders Solve Zero-Day Threats")
+    st.markdown("### Why Autoencoders Solve Zero-Day Threats")
     st.markdown("""
     <div class="soc-card">
         <h4 style="color: #06B6D4; margin-top:0;">The Reconstruction Loss Principle</h4>
@@ -145,10 +145,10 @@ with c2:
         </p>
         <p style="font-size: 0.88rem; line-height: 1.5; color: #D1D5DB;">
         ANSA's <strong>Deep Autoencoder</strong> is trained <em>only</em> on clean benign baseline network traffic.
-        When a zero-day flow enters the network, the autoencoder fails to reconstruct its novel flow structure, resulting in a <strong>massive reconstruction spike (MSE > τ)</strong>.
+        When a zero-day flow enters the network, the autoencoder fails to reconstruct its novel flow structure, resulting in a <strong>massive reconstruction spike (MSE > tau)</strong>.
         </p>
         <div style="background: rgba(16, 185, 129, 0.15); border-left: 3px solid #10B981; padding: 0.6rem; margin-top: 0.5rem; font-size: 0.82rem;">
-            ✅ <strong>Result:</strong> Catches polymorphic malware and novel zero-day exploits without requiring prior signatures.
+            <strong>Result:</strong> Catches polymorphic malware and novel zero-day exploits without requiring prior signatures.
         </div>
     </div>
     """, unsafe_allow_html=True)

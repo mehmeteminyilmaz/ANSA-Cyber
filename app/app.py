@@ -13,6 +13,7 @@ if str(ROOT_DIR) not in sys.path:
 from src.config import FEATURES, ATTACK_CLASSES, MODELS_DIR, SAMPLES_DATA_DIR
 from src.preprocess import NetworkDataPreprocessor
 from src.ensemble import HybridDecisionEngine
+
 try:
     from app.components.header import render_soc_header, load_custom_css
     from app.components.charts import plot_threat_distribution
@@ -22,7 +23,6 @@ except ImportError:
 
 st.set_page_config(
     page_title="ANSA | Advanced Network Security Analyzer",
-    page_icon="🛡️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -31,21 +31,21 @@ load_custom_css()
 
 # Render Header
 render_soc_header(
-    page_title="🛡️ ANSA Security Operations Center (SOC)",
+    page_title="ANSA Security Operations Center (SOC)",
     page_description="Next-Generation AI Intrusion Detection & Zero-Day Threat Analysis Engine"
 )
 
 # Sidebar Navigation Info
 with st.sidebar:
-    st.markdown("### 🌐 ANSA Core Architecture")
+    st.markdown("### ANSA Core Architecture")
     st.markdown("""
-    - **Supervised:** XGBoost & PyTorch MLP
+    - **Supervised:** XGBoost & Deep MLP
     - **Unsupervised:** Deep Autoencoder
     - **Explainability:** SHAP & LIME
     - **Hardening:** FGSM / PGD Defense
     """)
     st.divider()
-    st.info("💡 **Tip:** Use the left sidebar to navigate to detailed analysis pages.")
+    st.info("Tip: Use the left sidebar to navigate to detailed analysis pages.")
 
 # Top Telemetry Cards
 col1, col2, col3, col4 = st.columns(4)
@@ -88,13 +88,13 @@ st.markdown("<br>", unsafe_allow_html=True)
 left_col, right_col = st.columns([3, 2])
 
 with left_col:
-    st.markdown("### 📡 Live Packet Stream Simulation")
+    st.markdown("### Live Packet Stream Simulation")
     
     # Check if models exist
     preprocessor_path = MODELS_DIR / "preprocessor.joblib"
     if not preprocessor_path.exists():
-        st.warning("⚠️ Models have not been trained yet. Please run `python train_all.py` or wait for initialization.")
-        if st.button("🚀 Initialize Models & Pipeline Now"):
+        st.warning("Models have not been trained yet. Please run python train_all.py or wait for initialization.")
+        if st.button("Initialize Models & Pipeline Now"):
             with st.spinner("Training baseline models and building dataset..."):
                 from train_all import main as train_pipeline
                 train_pipeline()
@@ -119,7 +119,7 @@ with left_col:
                 dur = df_sample.iloc[i].get("Flow Duration", 0)
                 display_rows.append({
                     "Dest Port": int(dest_p),
-                    "Duration (μs)": f"{dur:,.0f}",
+                    "Duration (us)": f"{dur:,.0f}",
                     "Detected Classification": r["final_label"],
                     "Risk Score": f"{r['risk_score']}/100",
                     "Severity": r["severity"],
@@ -128,13 +128,13 @@ with left_col:
                 })
                 
             df_display = pd.DataFrame(display_rows)
-            st.dataframe(df_display, use_container_width=True)
+            st.dataframe(df_display, width="stretch")
             
-            if st.button("🔄 Ingest Next Packet Batch"):
+            if st.button("Ingest Next Packet Batch"):
                 st.rerun()
 
 with right_col:
-    st.markdown("### 📊 Threat Composition")
+    st.markdown("### Threat Composition")
     threat_data = {
         "BENIGN": 5800,
         "DDoS": 1200,
@@ -146,18 +146,18 @@ with right_col:
         "Zero-Day": 180
     }
     fig = plot_threat_distribution(threat_data)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 st.divider()
 
 # Module Navigator Cards
-st.markdown("### 🧭 ANSA Analytical Subsystems")
+st.markdown("### ANSA Analytical Subsystems")
 nav1, nav2, nav3, nav4 = st.columns(4)
 
 with nav1:
     st.markdown("""
     <div class="soc-card" style="min-height: 180px;">
-        <h4 style="color: #06B6D4; margin-top:0;">⚡ Live Traffic Monitor</h4>
+        <h4 style="color: #06B6D4; margin-top:0;">Live Traffic Monitor</h4>
         <p style="font-size: 0.85rem; color: #9CA3AF;">Inspect real-time incoming NetFlow streams, filter by threat severity, and isolate suspicious IP packets.</p>
     </div>
     """, unsafe_allow_html=True)
@@ -165,15 +165,15 @@ with nav1:
 with nav2:
     st.markdown("""
     <div class="soc-card" style="min-height: 180px;">
-        <h4 style="color: #F59E0B; margin-top:0;">🧬 Zero-Day Anomaly Detector</h4>
-        <p style="font-size: 0.85rem; color: #9CA3AF;">Deep Autoencoder reconstruction analysis to catch out-of-distribution zero-day exploits and calibrate threshold τ.</p>
+        <h4 style="color: #F59E0B; margin-top:0;">Zero-Day Anomaly Detector</h4>
+        <p style="font-size: 0.85rem; color: #9CA3AF;">Deep Autoencoder reconstruction analysis to catch out-of-distribution zero-day exploits and calibrate threshold tau.</p>
     </div>
     """, unsafe_allow_html=True)
 
 with nav3:
     st.markdown("""
     <div class="soc-card" style="min-height: 180px;">
-        <h4 style="color: #8B5CF6; margin-top:0;">🔍 XAI Decision Inspector</h4>
+        <h4 style="color: #8B5CF6; margin-top:0;">XAI Decision Inspector</h4>
         <p style="font-size: 0.85rem; color: #9CA3AF;">SHAP Waterfall and LIME feature attributions to provide compliance-ready explanations for every SOC alert.</p>
     </div>
     """, unsafe_allow_html=True)
@@ -181,7 +181,7 @@ with nav3:
 with nav4:
     st.markdown("""
     <div class="soc-card" style="min-height: 180px;">
-        <h4 style="color: #EF4444; margin-top:0;">🥊 Adversarial Sandbox</h4>
+        <h4 style="color: #EF4444; margin-top:0;">Adversarial Sandbox</h4>
         <p style="font-size: 0.85rem; color: #9CA3AF;">Red Team evasion attack simulator (FGSM/PGD) and real-time validation of Adversarially Trained robust models.</p>
     </div>
     """, unsafe_allow_html=True)

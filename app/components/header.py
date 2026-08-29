@@ -9,7 +9,7 @@ def load_custom_css():
             st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
 def render_soc_header(page_title: str, page_description: str):
-    """Renders the standard top SOC Security status header."""
+    """Renders the standard top SOC Security status header without emojis."""
     load_custom_css()
     
     st.markdown(f"""

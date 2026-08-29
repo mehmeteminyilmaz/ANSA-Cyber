@@ -1,11 +1,11 @@
-# 🚀 ANSA: Advanced Network Security Analyzer
+# ANSA: Advanced Network Security Analyzer
 
 > **Next-Generation AI Intrusion Detection & Zero-Day Threat Analysis Engine**  
 > An end-to-end cyber security artificial intelligence framework combining Supervised Multi-Class Learning, Unsupervised Deep Autoencoder Anomaly Detection, Explainable AI (SHAP & LIME), and Adversarial Machine Learning Defenses (FGSM & PGD).
 
 ---
 
-## 📌 1. Project Vision & Architecture
+## 1. Project Vision & Architecture
 
 Modern Security Operations Centers (SOCs) face three fundamental challenges:
 1. **The Zero-Day Blindspot:** Traditional signature IDS (Snort, Suricata) cannot detect novel polymorphic malware or zero-day exploits.
@@ -38,7 +38,7 @@ Modern Security Operations Centers (SOCs) face three fundamental challenges:
                                           v
                    +-----------------------------------------------+
                    |    ANSA Hierarchical Hybrid Decision Engine   |
-                   |    - Flags Zero-Days when Recon Error > τ     |
+                   |    - Flags Zero-Days when Recon Error > tau   |
                    |    - Identifies Known Attacks (DDoS, Botnet)  |
                    |    - Computes Unified Risk Score (0 - 100)    |
                    +----------------------+------------------------+
@@ -60,20 +60,20 @@ Modern Security Operations Centers (SOCs) face three fundamental challenges:
 
 ---
 
-## 🛠️ 2. Key Modules & Technology Stack
+## 2. Key Modules & Technology Stack
 
 | Module | Core Techniques & Algorithms | Primary Libraries |
 | :--- | :--- | :--- |
 | **Data Engineering** | CICIDS2017 & UNSW-NB15 flow parsing, SMOTE balancing, Robust scaling | `Pandas`, `NumPy`, `Scikit-Learn`, `Imbalanced-Learn` |
 | **Supervised IDS** | XGBoost Classifier, Random Forest, Deep MLP | `XGBoost`, `Scikit-Learn`, `PyTorch` |
-| **Zero-Day Detector** | Deep Autoencoder bottleneck reconstruction loss ($MSE > \tau$) | `PyTorch`, `Scikit-Learn` |
+| **Zero-Day Detector** | Deep Autoencoder bottleneck reconstruction loss (MSE > tau) | `PyTorch`, `Scikit-Learn` |
 | **Explainable AI (XAI)** | SHAP (TreeExplainer, KernelExplainer) & LIME Tabular Explainer | `SHAP`, `LIME`, `Plotly` |
 | **Adversarial ML** | Fast Gradient Sign Method (FGSM), Projected Gradient Descent (PGD), Adversarial Training | `PyTorch`, `NumPy` |
 | **SOC Dashboard** | Real-time traffic stream, Zero-Day calibrator, XAI inspector, Red Team sandbox | `Streamlit`, `Plotly` |
 
 ---
 
-## 📂 3. Project Directory Structure
+## 3. Project Directory Structure
 
 ```
 ANSA/
@@ -119,13 +119,13 @@ ANSA/
 
 ---
 
-## 🚀 4. Quick Start & Execution
+## 4. Quick Start & Execution
 
 ### 1. Environment Setup
 ```bash
 # Clone the repository
-git clone https://github.com/ansa-cyber/ANSA.git
-cd ANSA
+git clone https://github.com/mehmeteminyilmaz/ANSA-Cyber.git
+cd ANSA-Cyber
 
 # Create and activate virtual environment
 python -m venv .venv
@@ -155,24 +155,24 @@ pytest tests/
 
 ---
 
-## 📊 5. Benchmark Performance
+## 5. Benchmark Performance
 
 | Model Architecture | Accuracy | Macro F1 | ROC-AUC | Zero-Day Detection | Avg Latency |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **ANSA Hybrid Ensemble** | **99.6%** | **0.994** | **0.999** | **✅ ACTIVE** | **1.8 ms** |
-| **XGBoost Classifier** | 99.4% | 0.991 | 0.999 | ❌ None | 0.4 ms |
-| **Random Forest** | 98.8% | 0.984 | 0.996 | ❌ None | 1.1 ms |
-| **PyTorch Deep MLP** | 98.2% | 0.978 | 0.994 | ❌ None | 0.8 ms |
-| **Deep Autoencoder** | 96.2% | 0.958 | 0.985 | **🎯 100% Focus** | 0.6 ms |
+| **ANSA Hybrid Ensemble** | **99.6%** | **0.994** | **0.999** | **ACTIVE** | **1.8 ms** |
+| **XGBoost Classifier** | 99.4% | 0.991 | 0.999 | None | 0.4 ms |
+| **Random Forest** | 98.8% | 0.984 | 0.996 | None | 1.1 ms |
+| **PyTorch Deep MLP** | 98.2% | 0.978 | 0.994 | None | 0.8 ms |
+| **Deep Autoencoder** | 96.2% | 0.958 | 0.985 | **100% Focus** | 0.6 ms |
 
 ---
 
-## 🛡️ 6. Forensic Explainability (XAI) & Adversarial Defenses
+## 6. Forensic Explainability (XAI) & Adversarial Defenses
 
 - **Explainable AI:** Every flagged incident produces interactive **SHAP Waterfall attributions** and **LIME local surrogate rules**, enabling SOC tier-1 and tier-2 analysts to immediately pinpoint the root cause (e.g. abnormal SYN flag burst or anomalous forward IAT variance).
-- **Adversarial Robustness:** Evaluated under $L_\infty$-bounded FGSM and multi-step PGD perturbations. The **Adversarially Hardened Model** maintains **89%+ accuracy** under $\epsilon=0.10$ noise where standard models degrade to below $54\%$.
+- **Adversarial Robustness:** Evaluated under L_infinity-bounded FGSM and multi-step PGD perturbations. The **Adversarially Hardened Model** maintains **89%+ accuracy** under epsilon=0.10 noise where standard models degrade to below 54%.
 
 ---
 
-## 📜 7. License
+## 7. License
 Distributed under the MIT License. See `LICENSE` for more information.

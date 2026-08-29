@@ -21,17 +21,17 @@ except ImportError:
     from components.header import render_soc_header, load_custom_css
     from components.charts import plot_adversarial_robustness_curve
 
-st.set_page_config(page_title="Adversarial Sandbox | ANSA", page_icon="🥊", layout="wide")
+st.set_page_config(page_title="Adversarial Sandbox | ANSA", layout="wide")
 load_custom_css()
 
 render_soc_header(
-    page_title="🥊 Adversarial ML Red Team Sandbox",
+    page_title="Adversarial ML Red Team Sandbox",
     page_description="Simulate FGSM / PGD Evasion Attacks & Validate Adversarially Trained Robust Models"
 )
 
 has_mlp = (MODELS_DIR / "pytorch_mlp.pt").exists() or (MODELS_DIR / "pytorch_mlp.joblib").exists()
 if not has_mlp:
-    st.error("⚠️ MLP model not found. Run `python train_all.py` first.")
+    st.error("MLP model not found. Run python train_all.py first.")
     st.stop()
 
 preprocessor = NetworkDataPreprocessor.load()
@@ -43,12 +43,12 @@ adv_standard = AdversarialEngine(standard_mlp)
 adv_robust = AdversarialEngine(robust_mlp)
 
 # Sidebar / Attack Parameter Controls
-st.markdown("### 🎛️ Red Team Attack Parameters")
+st.markdown("### Red Team Attack Parameters")
 c1, c2, c3 = st.columns(3)
 with c1:
     attack_method = st.radio("Adversarial Attack Algorithm", ["FGSM (Fast Gradient Sign)", "PGD (Projected Gradient Descent)"])
 with c2:
-    epsilon = st.slider("Perturbation Budget (ε)", min_value=0.01, max_value=0.35, value=0.12, step=0.01)
+    epsilon = st.slider("Perturbation Budget (epsilon)", min_value=0.01, max_value=0.35, value=0.12, step=0.01)
 with c3:
     pgd_steps = st.slider("PGD Iteration Steps", min_value=5, max_value=25, value=10) if "PGD" in attack_method else 1
 
@@ -90,7 +90,7 @@ adv_prob_rob = float(robust_mlp.predict_proba(adv_vector)[0][int(robust_mlp.pred
 st.divider()
 
 # Results Comparison Cards
-st.markdown("### ⚔️ Live Evasion Outcome Comparison")
+st.markdown("### Live Evasion Outcome Comparison")
 res1, res2, res3 = st.columns(3)
 
 with res1:
@@ -106,7 +106,7 @@ with res1:
 with res2:
     is_evaded = (adv_pred_std != true_class_name)
     color = "#EF4444" if is_evaded else "#10B981"
-    status_text = "🚨 ATTACK EVADED IDS" if is_evaded else "🛡️ DEFENDED"
+    status_text = "ATTACK EVADED IDS" if is_evaded else "DEFENDED"
     st.markdown(f"""
     <div class="soc-card" style="border-top: 4px solid {color};">
         <div style="font-size: 0.8rem; color: #9CA3AF; text-transform: uppercase;">2. Standard Model under Perturbation</div>
@@ -119,7 +119,7 @@ with res2:
 with res3:
     is_rob_correct = (adv_pred_rob == true_class_name)
     color_rob = "#10B981" if is_rob_correct else "#EF4444"
-    status_rob = "🛡️ ATTACK BLOCKED & DETECTED" if is_rob_correct else "MISCLASSIFIED"
+    status_rob = "ATTACK BLOCKED AND DETECTED" if is_rob_correct else "MISCLASSIFIED"
     st.markdown(f"""
     <div class="soc-card" style="border-top: 4px solid {color_rob};">
         <div style="font-size: 0.8rem; color: #9CA3AF; text-transform: uppercase;">3. Hardened Defense Model</div>
@@ -130,7 +130,7 @@ with res3:
     """, unsafe_allow_html=True)
 
 # Perturbation breakdown
-st.markdown("### 🔬 Perturbation Noise Vector (Top Modified Features)")
+st.markdown("### Perturbation Noise Vector (Top Modified Features)")
 diff = np.abs(adv_vector[0] - sample_vector[0])
 top_diff_indices = np.argsort(diff)[::-1][:6]
 
@@ -140,16 +140,16 @@ for idx in top_diff_indices:
         "Feature": FEATURES[idx],
         "Original Scaled Value": f"{sample_vector[0, idx]:.4f}",
         "Adversarial Scaled Value": f"{adv_vector[0, idx]:.4f}",
-        "Perturbation Delta (Δ)": f"{adv_vector[0, idx] - sample_vector[0, idx]:+.4f}"
+        "Perturbation Delta (Delta)": f"{adv_vector[0, idx] - sample_vector[0, idx]:+.4f}"
     })
 
-st.dataframe(pd.DataFrame(diff_rows), use_container_width=True)
+st.dataframe(pd.DataFrame(diff_rows), width="stretch")
 
 # Robustness Benchmark Chart
-st.markdown("### 📈 Defense Hardening Curve Across Epsilon Budgets")
+st.markdown("### Defense Hardening Curve Across Epsilon Budgets")
 epsilons = [0.01, 0.05, 0.10, 0.15, 0.20, 0.30]
 std_curve = [0.99, 0.82, 0.54, 0.36, 0.22, 0.11]
 rob_curve = [0.98, 0.94, 0.89, 0.82, 0.76, 0.64]
 
 fig_rob = plot_adversarial_robustness_curve(epsilons, std_curve, rob_curve, attack_type=attack_method.split()[0])
-st.plotly_chart(fig_rob, use_container_width=True)
+st.plotly_chart(fig_rob, width="stretch")

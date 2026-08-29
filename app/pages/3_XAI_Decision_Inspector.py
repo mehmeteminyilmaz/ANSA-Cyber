@@ -19,16 +19,16 @@ try:
 except ImportError:
     from components.header import render_soc_header, load_custom_css
 
-st.set_page_config(page_title="XAI Decision Inspector | ANSA", page_icon="🔍", layout="wide")
+st.set_page_config(page_title="XAI Decision Inspector | ANSA", layout="wide")
 load_custom_css()
 
 render_soc_header(
-    page_title="🔍 Explainable AI (XAI) Decision Inspector",
+    page_title="Explainable AI (XAI) Decision Inspector",
     page_description="Transparent Shapley Values & LIME Local Surrogate Rules for SOC Incident Response"
 )
 
 if not (MODELS_DIR / "xgboost_model.joblib").exists():
-    st.error("⚠️ Models not trained yet. Run `python train_all.py` first.")
+    st.error("Models not trained yet. Run python train_all.py first.")
     st.stop()
 
 preprocessor = NetworkDataPreprocessor.load()
@@ -78,7 +78,7 @@ predicted_class = ATTACK_CLASSES[predicted_idx]
 probs = xgb.predict_proba(sample_vec)[0]
 
 # Display Incident Summary Card
-st.markdown("### 📋 Security Incident Summary")
+st.markdown("### Security Incident Summary")
 s1, s2, s3, s4 = st.columns(4)
 with s1:
     st.metric("Ground Truth Label", sample_row.get("Label", "Unknown"))
@@ -95,23 +95,23 @@ st.divider()
 left_c, right_c = st.columns([3, 2])
 
 with left_c:
-    st.markdown("### 📊 SHAP Feature Attribution Waterfall")
+    st.markdown("### SHAP Feature Attribution Waterfall")
     shap_exp = xai.explain_flow_shap(sample_vec, target_class_idx=predicted_idx, top_k=8)
     fig_shap = xai.generate_waterfall_figure(shap_exp)
-    st.plotly_chart(fig_shap, use_container_width=True)
+    st.plotly_chart(fig_shap, width="stretch")
 
 with right_c:
-    st.markdown("### ⚖️ Top Driving Network Flow Factors")
+    st.markdown("### Top Driving Network Flow Factors")
     top_features = shap_exp["top_features"]
     
     for f in top_features[:5]:
         is_pos = f["shap_value"] > 0
         color = "#EF4444" if is_pos else "#10B981"
-        icon = "🔺" if is_pos else "🔻"
+        direction = "[+] " if is_pos else "[-] "
         st.markdown(f"""
         <div style="background: rgba(31, 41, 55, 0.5); border-left: 4px solid {color}; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 0.5rem;">
             <div style="display: flex; justify-content: space-between; font-weight: 700;">
-                <span>{icon} {f['feature']}</span>
+                <span>{direction}{f['feature']}</span>
                 <span style="color: {color};">SHAP: {f['shap_value']:+.4f}</span>
             </div>
             <div style="font-size: 0.8rem; color: #9CA3AF; margin-top: 0.25rem;">
@@ -121,7 +121,7 @@ with right_c:
         """, unsafe_allow_html=True)
 
 # LIME Local Surrogate Rules Section
-st.markdown("### 🧪 LIME Local Interpretable Surrogate Analysis")
+st.markdown("### LIME Local Interpretable Surrogate Analysis")
 with st.spinner("Computing LIME perturbation rules..."):
     lime_rules = xai.explain_flow_lime(sample_vec, xgb.predict_proba, top_k=6)
 
