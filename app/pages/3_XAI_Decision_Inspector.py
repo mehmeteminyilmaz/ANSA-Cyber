@@ -7,17 +7,15 @@ from pathlib import Path
 # Setup paths
 APP_DIR = Path(__file__).resolve().parent.parent
 ROOT_DIR = APP_DIR.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
+for p in (str(ROOT_DIR), str(APP_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
 from src.config import FEATURES, ATTACK_CLASSES, MODELS_DIR, SAMPLES_DATA_DIR
 from src.preprocess import NetworkDataPreprocessor
 from src.models.supervised import XGBoostClassifierWrapper
 from src.xai_engine import XAIEngine
-try:
-    from app.components.header import render_soc_header, load_custom_css
-except ImportError:
-    from components.header import render_soc_header, load_custom_css
+from components.header import render_soc_header, load_custom_css
 
 st.set_page_config(page_title="XAI Decision Inspector | ANSA", layout="wide")
 load_custom_css()
@@ -98,7 +96,7 @@ with left_c:
     st.markdown("### SHAP Feature Attribution Waterfall")
     shap_exp = xai.explain_flow_shap(sample_vec, target_class_idx=predicted_idx, top_k=8)
     fig_shap = xai.generate_waterfall_figure(shap_exp)
-    st.plotly_chart(fig_shap, width="stretch")
+    st.plotly_chart(fig_shap, use_container_width=True)
 
 with right_c:
     st.markdown("### Top Driving Network Flow Factors")

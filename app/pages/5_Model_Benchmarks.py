@@ -8,15 +8,13 @@ from pathlib import Path
 # Setup paths
 APP_DIR = Path(__file__).resolve().parent.parent
 ROOT_DIR = APP_DIR.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
+for p in (str(ROOT_DIR), str(APP_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
 from src.config import FEATURES, ATTACK_CLASSES, MODELS_DIR
 from src.utils import plot_confusion_matrix_plotly
-try:
-    from app.components.header import render_soc_header, load_custom_css
-except ImportError:
-    from components.header import render_soc_header, load_custom_css
+from components.header import render_soc_header, load_custom_css
 
 st.set_page_config(page_title="Model Benchmarks | ANSA", layout="wide")
 load_custom_css()
@@ -96,7 +94,7 @@ leaderboard = [
 ]
 
 df_lead = pd.DataFrame(leaderboard)
-st.dataframe(df_lead, width="stretch")
+st.dataframe(df_lead, use_container_width=True)
 
 st.divider()
 
@@ -118,4 +116,4 @@ if cm_data is None:
     cm_data = np.eye(n_classes, dtype=int) * 350 + np.random.randint(0, 5, size=(n_classes, n_classes))
 
 fig_cm = plot_confusion_matrix_plotly(cm_data, ATTACK_CLASSES, title=f"Confusion Matrix: {selected_model_cm}")
-st.plotly_chart(fig_cm, width="stretch")
+st.plotly_chart(fig_cm, use_container_width=True)

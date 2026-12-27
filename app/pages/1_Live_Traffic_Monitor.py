@@ -8,16 +8,14 @@ import plotly.express as px
 # Setup paths
 APP_DIR = Path(__file__).resolve().parent.parent
 ROOT_DIR = APP_DIR.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
+for p in (str(ROOT_DIR), str(APP_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
 from src.config import FEATURES, ATTACK_CLASSES, MODELS_DIR, SAMPLES_DATA_DIR
 from src.preprocess import NetworkDataPreprocessor
 from src.ensemble import HybridDecisionEngine
-try:
-    from app.components.header import render_soc_header, load_custom_css
-except ImportError:
-    from components.header import render_soc_header, load_custom_css
+from components.header import render_soc_header, load_custom_css
 
 st.set_page_config(page_title="Live Traffic Monitor | ANSA", layout="wide")
 load_custom_css()
@@ -78,7 +76,7 @@ df_filtered = pd.DataFrame(filtered_data)
 
 st.markdown(f"### Active Flow Stream Table ({len(df_filtered)} Flows Captured)")
 if not df_filtered.empty:
-    st.dataframe(df_filtered.drop(columns=["_index"]), width="stretch")
+    st.dataframe(df_filtered.drop(columns=["_index"]), use_container_width=True)
 else:
     st.info("No packets match the active severity filter.")
 
@@ -114,7 +112,7 @@ if not df_filtered.empty:
             yaxis=dict(gridcolor="#374151"),
             height=320
         )
-        st.plotly_chart(fig_risk, width="stretch")
+        st.plotly_chart(fig_risk, use_container_width=True)
 
     with c2:
         st.markdown("### Deep Packet Inspector")
@@ -133,5 +131,5 @@ if not df_filtered.empty:
         </div>
         """, unsafe_allow_html=True)
 
-if st.button("Stream Next Packet Batch", width="stretch"):
+if st.button("Stream Next Packet Batch", use_container_width=True):
     st.rerun()

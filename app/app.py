@@ -7,19 +7,15 @@ from pathlib import Path
 # Setup paths
 APP_DIR = Path(__file__).resolve().parent
 ROOT_DIR = APP_DIR.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
+for p in (str(ROOT_DIR), str(APP_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
 from src.config import FEATURES, ATTACK_CLASSES, MODELS_DIR, SAMPLES_DATA_DIR
 from src.preprocess import NetworkDataPreprocessor
 from src.ensemble import HybridDecisionEngine
-
-try:
-    from app.components.header import render_soc_header, load_custom_css
-    from app.components.charts import plot_threat_distribution
-except ImportError:
-    from components.header import render_soc_header, load_custom_css
-    from components.charts import plot_threat_distribution
+from components.header import render_soc_header, load_custom_css
+from components.charts import plot_threat_distribution
 
 st.set_page_config(
     page_title="ANSA | Advanced Network Security Analyzer",
@@ -128,7 +124,7 @@ with left_col:
                 })
                 
             df_display = pd.DataFrame(display_rows)
-            st.dataframe(df_display, width="stretch")
+            st.dataframe(df_display, use_container_width=True)
             
             if st.button("Ingest Next Packet Batch"):
                 st.rerun()
@@ -146,7 +142,7 @@ with right_col:
         "Zero-Day": 180
     }
     fig = plot_threat_distribution(threat_data)
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, use_container_width=True)
 
 st.divider()
 

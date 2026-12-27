@@ -9,18 +9,15 @@ from sklearn.decomposition import PCA
 # Setup paths
 APP_DIR = Path(__file__).resolve().parent.parent
 ROOT_DIR = APP_DIR.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
+for p in (str(ROOT_DIR), str(APP_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
 from src.config import FEATURES, ATTACK_CLASSES, MODELS_DIR, SAMPLES_DATA_DIR
 from src.preprocess import NetworkDataPreprocessor
 from src.models.autoencoder import AutoencoderAnomalyDetector
-try:
-    from app.components.header import render_soc_header, load_custom_css
-    from app.components.charts import plot_reconstruction_error_distribution
-except ImportError:
-    from components.header import render_soc_header, load_custom_css
-    from components.charts import plot_reconstruction_error_distribution
+from components.header import render_soc_header, load_custom_css
+from components.charts import plot_reconstruction_error_distribution
 
 st.set_page_config(page_title="Zero-Day Anomaly Detector | ANSA", layout="wide")
 load_custom_css()
@@ -79,7 +76,7 @@ st.markdown("<br>", unsafe_allow_html=True)
 # 1. Histogram Distribution
 st.markdown("### Reconstruction Error (MSE) Separation")
 fig_hist = plot_reconstruction_error_distribution(benign_errors, anomaly_errors, custom_threshold)
-st.plotly_chart(fig_hist, width="stretch")
+st.plotly_chart(fig_hist, use_container_width=True)
 
 # 2. Latent Bottleneck Projection & Sample Inspector
 c1, c2 = st.columns([3, 2])
@@ -133,7 +130,7 @@ with c1:
         yaxis=dict(gridcolor="#374151"),
         height=400
     )
-    st.plotly_chart(fig_latent, width="stretch")
+    st.plotly_chart(fig_latent, use_container_width=True)
 
 with c2:
     st.markdown("### Why Autoencoders Solve Zero-Day Threats")

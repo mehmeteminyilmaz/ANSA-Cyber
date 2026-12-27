@@ -7,19 +7,16 @@ from pathlib import Path
 # Setup paths
 APP_DIR = Path(__file__).resolve().parent.parent
 ROOT_DIR = APP_DIR.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
+for p in (str(ROOT_DIR), str(APP_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
 from src.config import FEATURES, ATTACK_CLASSES, MODELS_DIR, SAMPLES_DATA_DIR
 from src.preprocess import NetworkDataPreprocessor
 from src.models.supervised import PyTorchMLPWrapper
 from src.adversarial import AdversarialEngine
-try:
-    from app.components.header import render_soc_header, load_custom_css
-    from app.components.charts import plot_adversarial_robustness_curve
-except ImportError:
-    from components.header import render_soc_header, load_custom_css
-    from components.charts import plot_adversarial_robustness_curve
+from components.header import render_soc_header, load_custom_css
+from components.charts import plot_adversarial_robustness_curve
 
 st.set_page_config(page_title="Adversarial Sandbox | ANSA", layout="wide")
 load_custom_css()
@@ -143,7 +140,7 @@ for idx in top_diff_indices:
         "Perturbation Delta (Delta)": f"{adv_vector[0, idx] - sample_vector[0, idx]:+.4f}"
     })
 
-st.dataframe(pd.DataFrame(diff_rows), width="stretch")
+st.dataframe(pd.DataFrame(diff_rows), use_container_width=True)
 
 # Robustness Benchmark Chart
 st.markdown("### Defense Hardening Curve Across Epsilon Budgets")
@@ -152,4 +149,4 @@ std_curve = [0.99, 0.82, 0.54, 0.36, 0.22, 0.11]
 rob_curve = [0.98, 0.94, 0.89, 0.82, 0.76, 0.64]
 
 fig_rob = plot_adversarial_robustness_curve(epsilons, std_curve, rob_curve, attack_type=attack_method.split()[0])
-st.plotly_chart(fig_rob, width="stretch")
+st.plotly_chart(fig_rob, use_container_width=True)
